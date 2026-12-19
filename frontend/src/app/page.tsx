@@ -293,8 +293,10 @@ export default function HomePage() {
 
     const connect = () => {
       if (disposed) return;
+      const wsUrl = getPinsWsUrl();
+      if (!wsUrl) return;
       try {
-        ws = new WebSocket(getPinsWsUrl());
+        ws = new WebSocket(wsUrl);
       } catch {
         scheduleReconnect();
         return;

@@ -10,8 +10,14 @@ export const API_BASE_URL =
   process.env.NEXT_PUBLIC_API_URL?.replace(/\/+$/, "") ||
   (typeof window !== "undefined" ? "" : "http://localhost:8080");
 
-export function getPinsWsUrl(): string {
+export function getPinsWsUrl(): string | null {
   const configured = process.env.NEXT_PUBLIC_API_URL?.replace(/\/+$/, "");
+  if (!configured && typeof window !== "undefined") {
+    const host = window.location.hostname;
+    if (host !== "localhost" && host !== "127.0.0.1") {
+      return null;
+    }
+  }
   const wsBase = (configured || "http://localhost:8080")
     .replace(/^http:/, "ws:")
     .replace(/^https:/, "wss:");
