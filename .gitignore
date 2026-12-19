@@ -1,0 +1,13 @@
+.playwright-cli/
+.DS_Store
+
+# Backend secrets & build artifacts
+backend/target/
+backend/.env
+backend/Cargo.lock
+
+# Frontend build & dependencies
+frontend/node_modules/
+frontend/.next/
+frontend/.env.local
+frontend/.env*.local

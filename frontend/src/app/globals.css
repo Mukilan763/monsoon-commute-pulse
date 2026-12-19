@@ -1,0 +1,133 @@
+@import "tailwindcss";
+
+@theme inline {
+  --font-sans: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-mono), ui-monospace, SFMono-Regular, monospace;
+}
+
+:root,
+:root[data-theme="slate"] {
+  color-scheme: dark;
+  --bg-surface: radial-gradient(circle at 18% 10%, #0e2447 0%, #070b14 52%, #04070e 100%);
+  --card-bg: linear-gradient(145deg, rgba(15, 25, 48, 0.78) 0%, rgba(9, 15, 30, 0.88) 100%);
+  --card-border: rgba(34, 211, 238, 0.2);
+  --card-glow: rgba(34, 211, 238, 0.14);
+  --accent-hex: #22d3ee;
+  --accent-soft: rgba(34, 211, 238, 0.16);
+}
+
+:root[data-theme="amber"] {
+  color-scheme: dark;
+  --bg-surface: radial-gradient(circle at 18% 10%, #451c07 0%, #170b04 52%, #0a0402 100%);
+  --card-bg: linear-gradient(145deg, rgba(44, 22, 10, 0.8) 0%, rgba(22, 11, 5, 0.9) 100%);
+  --card-border: rgba(245, 158, 11, 0.34);
+  --card-glow: rgba(245, 158, 11, 0.18);
+  --accent-hex: #fbbf24;
+  --accent-soft: rgba(245, 158, 11, 0.2);
+}
+
+:root[data-theme="neon"] {
+  color-scheme: dark;
+  --bg-surface: radial-gradient(circle at 18% 10%, #2d1159 0%, #0d061f 52%, #05020f 100%);
+  --card-bg: linear-gradient(145deg, rgba(33, 16, 66, 0.8) 0%, rgba(15, 8, 34, 0.9) 100%);
+  --card-border: rgba(192, 132, 252, 0.34);
+  --card-glow: rgba(192, 132, 252, 0.2);
+  --accent-hex: #c084fc;
+  --accent-soft: rgba(192, 132, 252, 0.2);
+}
+
+body {
+  background: var(--bg-surface);
+  background-attachment: fixed;
+  color: #f1f5f9;
+  font-family: var(--font-sans);
+  overflow-x: hidden;
+  transition: background 0.35s ease;
+}
+
+.glass-card {
+  background: var(--card-bg);
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+  border: 1px solid var(--card-border);
+  box-shadow:
+    0 20px 50px -15px rgba(2, 6, 23, 0.78),
+    0 0 32px -12px var(--card-glow),
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.08);
+  transition: background 0.35s ease, border-color 0.35s ease, box-shadow 0.35s ease;
+}
+
+.theme-brand-badge {
+  border-color: var(--card-border);
+  background: var(--accent-soft);
+  color: var(--accent-hex);
+  box-shadow: 0 0 24px var(--card-glow);
+  transition: all 0.3s ease;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Sleek dark scrollbar for horizontal pin & metro strips */
+.dark-scroll::-webkit-scrollbar {
+  height: 5px;
+}
+
+.dark-scroll::-webkit-scrollbar-track {
+  background: rgba(15, 23, 42, 0.4);
+  border-radius: 9999px;
+}
+
+.dark-scroll::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.28);
+  border-radius: 9999px;
+}
+
+.dark-scroll::-webkit-scrollbar-thumb:hover {
+  background: rgba(34, 211, 238, 0.5);
+}
+
+/* Custom MapLibre dark popup styling */
+.maplibregl-popup-content {
+  background: rgba(15, 23, 42, 0.94) !important;
+  color: #f1f5f9 !important;
+  border: 1px solid rgba(148, 163, 184, 0.22) !important;
+  border-radius: 12px !important;
+  padding: 10px 12px !important;
+  backdrop-filter: blur(12px);
+  box-shadow: 0 14px 30px rgba(0, 0, 0, 0.55) !important;
+}
+
+.maplibregl-popup-tip {
+  border-top-color: rgba(15, 23, 42, 0.94) !important;
+}
+
+.maplibregl-ctrl-group {
+  background: rgba(15, 23, 42, 0.85) !important;
+  border: 1px solid rgba(148, 163, 184, 0.2) !important;
+  backdrop-filter: blur(12px);
+}
+
+.maplibregl-ctrl-group button {
+  filter: invert(0.9);
+}
+
+@keyframes pulse-ring {
+  0% {
+    transform: scale(0.8);
+    opacity: 0.85;
+  }
+  70% {
+    transform: scale(2.2);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(2.2);
+    opacity: 0;
+  }
+}
+
+.pin-pulse-ring {
+  animation: pulse-ring 2.1s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+}
