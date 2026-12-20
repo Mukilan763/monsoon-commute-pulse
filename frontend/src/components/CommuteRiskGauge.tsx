@@ -2,6 +2,7 @@
 
 import { motion } from "motion/react";
 import { Bike, Car, Clock, ShieldAlert, Sparkles } from "lucide-react";
+import { AnimatedNumber } from "@/components/AnimatedNumber";
 import type { TwoWheelerRisk } from "@/types/weather";
 
 interface CommuteRiskGaugeProps {
@@ -144,9 +145,11 @@ export function CommuteRiskGauge({
             <span className="text-[10px] font-medium uppercase tracking-wider text-slate-400">
               Cab Surge
             </span>
-            <span className="tabular-nums text-2xl font-bold text-slate-50">
-              {clampedSurge}%
-            </span>
+            <AnimatedNumber
+              value={clampedSurge}
+              suffix="%"
+              className="text-2xl font-bold text-slate-50"
+            />
             <span className="text-[11px] font-medium text-slate-300">
               {cabSurgeLabel}
             </span>

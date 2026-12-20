@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import dynamic from "next/dynamic";
-import { motion, AnimatePresence } from "motion/react";
+import { motion, AnimatePresence, MotionConfig } from "motion/react";
 import {
   AlertTriangle,
   CloudLightning,
@@ -18,6 +18,7 @@ import {
 import { WeatherCanvas, type AppTheme } from "@/components/WeatherCanvas";
 import { ThemeSwitcher } from "@/components/ThemeSwitcher";
 import { ShareBriefMenu } from "@/components/ShareBriefMenu";
+import { AnimatedNumber } from "@/components/AnimatedNumber";
 import { CitySwitcher } from "@/components/CitySwitcher";
 import { CommuteRiskGauge } from "@/components/CommuteRiskGauge";
 import { DriestWindowScrubber } from "@/components/DriestWindowScrubber";
@@ -450,7 +451,11 @@ export default function HomePage() {
       : "";
 
   return (
-    <div className="relative min-h-screen">
+    <MotionConfig
+      reducedMotion="user"
+      transition={{ type: "spring", stiffness: 260, damping: 26, mass: 0.9 }}
+    >
+      <div className="relative min-h-screen">
       <WeatherCanvas precipMm={heroPrecip} windKph={heroWind} theme={theme} />
 
       <main className="relative z-10 mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
@@ -619,9 +624,9 @@ export default function HomePage() {
         {!loading && weather && activeRisk && (
           <motion.div
             key={weather.location.name}
-            initial={{ opacity: 0, y: 8 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.25 }}
+            initial={{ opacity: 0, y: 12, filter: "blur(6px)" }}
+            animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+            transition={{ duration: 0.36, ease: [0.22, 1, 0.36, 1] }}
             className="mt-6 space-y-5"
           >
             {/* Interactive Storm Stress-Test Simulator Bar */}
@@ -636,7 +641,7 @@ export default function HomePage() {
                 </span>
               </div>
 
-              <div className="flex flex-wrap items-center gap-1.5">
+              <div className="flex flex-wrap items-center gap-1 rounded-2xl border border-slate-800/80 bg-slate-950/50 p-1">
                 {(["live", "shower", "cloudburst", "cyclone"] as StormPreset[]).map(
                   (preset) => {
                     const active = stormPreset === preset;
@@ -652,15 +657,26 @@ export default function HomePage() {
                           setStormPreset(preset);
                           setSelectedHourIndex(null);
                         }}
-                        className={`cursor-pointer rounded-xl border px-3 py-1 text-xs font-medium transition ${
+                        className={`relative cursor-pointer rounded-xl px-3 py-1 text-xs font-medium transition-colors ${
                           active
                             ? preset === "live"
-                              ? "border-emerald-400/50 bg-emerald-500/15 text-emerald-200"
-                              : "border-amber-400/60 bg-amber-500/20 text-amber-200"
-                            : "border-slate-800 bg-slate-900/60 text-slate-400 hover:text-slate-200"
+                              ? "text-emerald-200"
+                              : "text-amber-200"
+                            : "text-slate-400 hover:text-slate-200"
                         }`}
                       >
-                        {label}
+                        {active && (
+                          <motion.span
+                            layoutId="stormPresetPill"
+                            transition={{ type: "spring", stiffness: 380, damping: 30 }}
+                            className={`absolute inset-0 rounded-xl border ${
+                              preset === "live"
+                                ? "border-emerald-400/50 bg-emerald-500/15"
+                                : "border-amber-400/60 bg-amber-500/20"
+                            }`}
+                          />
+                        )}
+                        <span className="relative z-10">{label}</span>
                       </button>
                     );
                   }
@@ -695,16 +711,11 @@ export default function HomePage() {
                     </div>
 
                     <div className="text-right">
-                      <motion.div
-                        key={heroTemp}
-                        initial={{ opacity: 0.6, y: -4 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        className="tabular-nums text-4xl font-extrabold tracking-tight text-slate-50"
-                      >
-                        {Math.round(heroTemp)}°C
-                      </motion.div>
-                      <div className="tabular-nums text-xs text-slate-400">
-                        Feels {Math.round(heroFeelsLike)}°C
+                      <div className="text-4xl font-extrabold tracking-tight text-slate-50">
+                        <AnimatedNumber value={heroTemp} suffix="°C" />
+                      </div>
+                      <div className="text-xs text-slate-400">
+                        Feels <AnimatedNumber value={heroFeelsLike} suffix="°C" />
                       </div>
                     </div>
                   </div>
@@ -716,8 +727,8 @@ export default function HomePage() {
                         <CloudRain className="h-3.5 w-3.5 text-cyan-400" />
                         Rain
                       </div>
-                      <div className="mt-1 tabular-nums text-base font-semibold text-slate-100">
-                        {heroPrecip.toFixed(1)} mm
+                      <div className="mt-1 text-base font-semibold text-slate-100">
+                        <AnimatedNumber value={heroPrecip} decimals={1} suffix=" mm" />
                       </div>
                     </div>
 
@@ -726,8 +737,8 @@ export default function HomePage() {
                         <Wind className="h-3.5 w-3.5 text-teal-400" />
                         Wind
                       </div>
-                      <div className="mt-1 tabular-nums text-base font-semibold text-slate-100">
-                        {Math.round(heroWind)} km/h
+                      <div className="mt-1 text-base font-semibold text-slate-100">
+                        <AnimatedNumber value={heroWind} suffix=" km/h" />
                       </div>
                     </div>
 
@@ -736,8 +747,8 @@ export default function HomePage() {
                         <Eye className="h-3.5 w-3.5 text-sky-400" />
                         Visibility
                       </div>
-                      <div className="mt-1 tabular-nums text-base font-semibold text-slate-100">
-                        {heroVis.toFixed(1)} km
+                      <div className="mt-1 text-base font-semibold text-slate-100">
+                        <AnimatedNumber value={heroVis} decimals={1} suffix=" km" />
                       </div>
                     </div>
 
@@ -746,8 +757,8 @@ export default function HomePage() {
                         <Droplets className="h-3.5 w-3.5 text-indigo-400" />
                         Humidity
                       </div>
-                      <div className="mt-1 tabular-nums text-base font-semibold text-slate-100">
-                        {heroHumidity}%
+                      <div className="mt-1 text-base font-semibold text-slate-100">
+                        <AnimatedNumber value={heroHumidity} suffix="%" />
                       </div>
                     </div>
                   </div>
@@ -846,6 +857,7 @@ export default function HomePage() {
         onClose={() => setDropModalOpen(false)}
         onSubmit={handleSubmitPin}
       />
-    </div>
+      </div>
+    </MotionConfig>
   );
 }

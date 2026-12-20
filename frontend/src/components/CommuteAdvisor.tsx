@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { motion } from "motion/react";
 import { Bike, Car, CheckCircle2, Clock, TrainFront } from "lucide-react";
+import { AnimatedNumber } from "@/components/AnimatedNumber";
 import type { TwoWheelerRisk } from "@/types/weather";
 
 type CommuteMode = "two_wheeler" | "cab" | "metro";
@@ -107,21 +108,29 @@ export function CommuteAdvisor({
         </div>
 
         {/* Distance Pills */}
-        <div className="flex items-center gap-1.5 rounded-2xl border border-slate-800 bg-slate-950/50 p-1">
-          {DISTANCES.map((d) => (
-            <button
-              key={d}
-              type="button"
-              onClick={() => setDistanceKm(d)}
-              className={`cursor-pointer rounded-xl px-2.5 py-1 text-xs font-medium tabular-nums transition ${
-                distanceKm === d
-                  ? "bg-cyan-500/20 text-cyan-200 border border-cyan-400/40"
-                  : "text-slate-400 hover:text-slate-200"
-              }`}
-            >
-              {d} km
-            </button>
-          ))}
+        <div className="flex items-center gap-1 rounded-2xl border border-slate-800 bg-slate-950/50 p-1">
+          {DISTANCES.map((d) => {
+            const active = distanceKm === d;
+            return (
+              <button
+                key={d}
+                type="button"
+                onClick={() => setDistanceKm(d)}
+                className={`relative cursor-pointer rounded-xl px-2.5 py-1 text-xs font-medium tabular-nums transition ${
+                  active ? "text-cyan-200" : "text-slate-400 hover:text-slate-200"
+                }`}
+              >
+                {active && (
+                  <motion.span
+                    layoutId="distancePill"
+                    transition={{ type: "spring", stiffness: 360, damping: 28 }}
+                    className="absolute inset-0 rounded-xl border border-cyan-400/40 bg-cyan-500/20"
+                  />
+                )}
+                <span className="relative z-10">{d} km</span>
+              </button>
+            );
+          })}
         </div>
       </div>
 
@@ -163,8 +172,8 @@ export function CommuteAdvisor({
               <Clock className="h-3.5 w-3.5 text-cyan-300" />
               Estimated Trip Time
             </div>
-            <div className="mt-1 tabular-nums text-2xl font-bold text-slate-50">
-              {estDuration} mins
+            <div className="mt-1 text-2xl font-bold text-slate-50">
+              <AnimatedNumber value={estDuration} suffix=" mins" />
             </div>
             <div className="text-[11px] text-amber-300/90 tabular-nums">
               +{extraDelay} min weather delay •{" "}
