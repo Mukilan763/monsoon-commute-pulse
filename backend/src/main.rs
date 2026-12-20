@@ -90,8 +90,14 @@ async fn main() {
 
     let (pin_tx, _) = broadcast::channel::<PinBroadcastMessage>(256);
 
+    let http_client = Client::builder()
+        .timeout(Duration::from_secs(10))
+        .pool_max_idle_per_host(8)
+        .build()
+        .expect("failed to build reqwest client");
+
     let state = Arc::new(AppState {
-        http_client: Client::new(),
+        http_client,
         weather_api_key,
         weather_cache,
         pins_cache,
